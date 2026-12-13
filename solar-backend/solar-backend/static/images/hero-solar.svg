@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Solar panels under the sun">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d1d4d"/><stop offset="1" stop-color="#0b0b1e"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#f5a524"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d7cff"/><stop offset="1" stop-color="#1b2f8f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" rx="18" fill="url(#sky)"/>
+  <circle cx="500" cy="95" r="120" fill="url(#sun)"/>
+  <circle cx="500" cy="95" r="44" fill="#ffd36b"/>
+  <!-- stars -->
+  <g fill="#fff" opacity=".6">
+    <circle cx="70" cy="50" r="1.6"/><circle cx="150" cy="95" r="1.2"/><circle cx="260" cy="40" r="1.6"/>
+    <circle cx="330" cy="110" r="1.2"/><circle cx="40" cy="150" r="1.2"/><circle cx="380" cy="55" r="1.4"/>
+  </g>
+  <!-- ground -->
+  <path d="M0 330 Q160 300 320 322 T640 310 V420 H0 Z" fill="#101030"/>
+  <!-- panel array (3 x 4), skewed -->
+  <g transform="translate(70 170) skewX(-18)">
+    <g stroke="#cfe0ff" stroke-width="2">
+      <rect x="0"   y="0"   width="120" height="70" fill="url(#panel)"/>
+      <rect x="130" y="0"   width="120" height="70" fill="url(#panel)"/>
+      <rect x="260" y="0"   width="120" height="70" fill="url(#panel)"/>
+      <rect x="0"   y="80"  width="120" height="70" fill="url(#panel)"/>
+      <rect x="130" y="80"  width="120" height="70" fill="url(#panel)"/>
+      <rect x="260" y="80"  width="120" height="70" fill="url(#panel)"/>
+    </g>
+    <g stroke="#cfe0ff" stroke-width="1" opacity=".6">
+      <path d="M40 0V70M80 0V70M130 0V70M170 0V70M210 0V70M260 0V70M300 0V70M340 0V70"/>
+      <path d="M40 80V150M80 80V150M170 80V150M210 80V150M300 80V150M340 80V150"/>
+      <path d="M0 35H380M0 115H380"/>
+    </g>
+    <!-- sun glint -->
+    <polygon points="290,0 380,0 380,40" fill="#fff" opacity=".12"/>
+  </g>
+  <!-- stands -->
+  <g stroke="#8b8bb0" stroke-width="4" stroke-linecap="round">
+    <line x1="120" y1="320" x2="150" y2="322"/><line x1="260" y1="320" x2="290" y2="322"/>
+    <line x1="150" y1="322" x2="170" y2="322"/>
+  </g>
+  <!-- kWh badge -->
+  <g transform="translate(432 296)">
+    <rect width="190" height="104" rx="14" fill="#12122b" stroke="#26264d"/>
+    <text x="18" y="30" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#8b8bb0">Energy this month</text>
+    <text x="18" y="64" font-family="Poppins, Arial, sans-serif" font-size="30" font-weight="700" fill="#f5a524">482 kWh</text>
+    <text x="18" y="88" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#35c48b">Paid with M-Pesa</text>
+  </g>
+</svg>

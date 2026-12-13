@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SolarPay - Solar Energy Billing{% endblock %}
+
+{% block body %}
+<section class="hero-photo">
+  <div class="hero-bg" style="background-image: url('{% static 'images/solar-bg.jpg' %}'), url('{% static 'images/panel-photo.svg' %}');"></div>
+  <div class="container py-5">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="d-flex align-items-center gap-2 mb-4 brand-line">
+          <img src="{% static 'images/logo.svg' %}" alt="" width="40" height="40" class="rounded-3">
+          <span class="fw-bold fs-5">SolarPay</span>
+        </div>
+        <h1>Power your home. <span>Pay with ease.</span></h1>
+        <p class="lead mt-3">
+          Track how much solar energy you use, see your monthly bill, and pay straight from your phone with M-Pesa.
+        </p>
+        <div class="d-flex gap-2 mt-4 flex-wrap">
+          <a class="btn btn-solar btn-lg px-4" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Sign in</a>
+          <a class="btn btn-outline-soft btn-lg px-4" href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Get started</a>
+          <a class="btn btn-link text-light text-decoration-none" href="#contact"><i class="bi bi-chat-dots"></i> Contact us</a>
+        </div>
+        <div class="row g-3 mt-4">
+          <div class="col-sm-4"><div class="stat-box"><i class="bi bi-lightning-charge-fill text-warning"></i><div class="small mt-1">Live usage</div></div></div>
+          <div class="col-sm-4"><div class="stat-box"><i class="bi bi-receipt text-info"></i><div class="small mt-1">Clear bills</div></div></div>
+          <div class="col-sm-4"><div class="stat-box"><i class="bi bi-phone-fill text-success"></i><div class="small mt-1">Pay in seconds</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Contact us ===================== -->
+<section class="contact-section" id="contact">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-xl-9">
+        <h2 class="mb-1">Contact us</h2>
+        <p class="text-secondary mb-4">Questions about your bill, a technical problem or anything else? Send us a message and we will reply.</p>
+
+        {% for m in messages %}
+        <div class="alert alert-{{ m.tags }}">{{ m }}</div>
+        {% endfor %}
+
+        <div class="card"><div class="card-body p-4">
+          <form method="post" action="{% url 'contact' %}" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if contact_form.non_field_errors %}<div class="alert alert-danger">{{ contact_form.non_field_errors }}</div>{% endif %}
+
+            <h6 class="text-secondary mb-3"><i class="bi bi-person"></i> 1. Your details</h6>
+            <div class="row">
+              <div class="col-md-6">{% include "_field.html" with field=contact_form.full_name %}</div>
+              <div class="col-md-6">{% include "_field.html" with field=contact_form.email %}</div>
+              <div class="col-md-6">{% include "_field.html" with field=contact_form.phone_number %}</div>
+              <div class="col-md-6">{% include "_field.html" with field=contact_form.company %}</div>
+            </div>
+
+            <h6 class="text-secondary mb-3 mt-2"><i class="bi bi-chat-left-text"></i> 2. What is it about?</h6>
+            <div class="row">
+              <div class="col-md-5">{% include "_field.html" with field=contact_form.reason %}</div>
+              <div class="col-md-7">{% include "_field.html" with field=contact_form.subject %}</div>
+              <div class="col-12" id="refBox">{% include "_field.html" with field=contact_form.reference %}</div>
+            </div>
+
+            <h6 class="text-secondary mb-3 mt-2"><i class="bi bi-envelope"></i> 3. Your message</h6>
+            {% include "_field.html" with field=contact_form.message %}
+            <div class="text-end small text-secondary mt-n2 mb-3"><span id="msgCount">0</span> / 2000</div>
+            {% include "_field.html" with field=contact_form.attachment %}
+
+            <h6 class="text-secondary mb-3 mt-2"><i class="bi bi-flag"></i> 4. How should we reply?</h6>
+            <div class="row">
+              <div class="col-md-6">{% include "_field.html" with field=contact_form.urgency %}</div>
+              <div class="col-md-6">{% include "_field.html" with field=contact_form.preferred_contact %}</div>
+            </div>
+            {% include "_field.html" with field=contact_form.consent %}
+
+            {# anti-spam trap: people never see this box, bots fill it in #}
+            <div class="hp-field" aria-hidden="true">
+              <label for="id_website">Leave this field empty</label>
+              {{ contact_form.website }}
+            </div>
+
+            <button class="btn btn-solar btn-lg px-4" type="submit"><i class="bi bi-send"></i> Send message</button>
+          </form>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var reason = document.getElementById("id_reason");
+    var refBox = document.getElementById("refBox");
+    var msg = document.getElementById("id_message");
+    var count = document.getElementById("msgCount");
+    function syncReason() { refBox.style.display = reason.value === "billing" ? "" : "none"; }
+    function syncCount() { count.textContent = msg.value.length; }
+    reason.addEventListener("change", syncReason);
+    msg.addEventListener("input", syncCount);
+    syncReason(); syncCount();
+    {% if contact_open %}document.getElementById("contact").scrollIntoView();{% endif %}
+  })();
+</script>
+{% endblock %}

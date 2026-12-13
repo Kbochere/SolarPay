@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard - SolarPay{% endblock %}
+{% block heading %}Administrator{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+
+  <!-- ============ Billing Performance ============ -->
+  <div class="col-xl-8">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">Billing Performance</h5>
+        <div class="row g-3">
+          <div class="col-md-7">
+            <div class="row g-3">
+              <div class="col-6 col-sm-4"><div class="stat-box"><small>Status</small><div class="stat-val">Active</div></div></div>
+              <div class="col-6 col-sm-4"><div class="stat-box"><small>Total billed</small><div class="stat-val">{{ total_billed|floatformat:"0g" }}</div></div></div>
+              <div class="col-12 col-sm-4"><div class="stat-box"><small>Collected</small><div class="stat-val good">{{ collected|floatformat:"0g" }}</div></div></div>
+              <div class="col-6"><div class="stat-box"><small>Outstanding (KES)</small><div class="stat-val bad">{{ outstanding|floatformat:"0g" }}</div></div></div>
+              <div class="col-6"><div class="stat-box"><small>Overdue bills</small><div class="stat-val warn">{{ overdue_count }}</div></div></div>
+              <div class="col-12"><div class="stat-box"><small>Units billed in {{ latest.label }}</small><div class="stat-val lg">{{ latest.units|floatformat:"0g" }} kWh</div></div></div>
+            </div>
+          </div>
+          <div class="col-md-5">
+            <div class="photo-tile">
+              <img src="{% static 'images/panel-photo.svg' %}" alt="Solar panels">
+              <div class="photo-label"><small>Total number of customers</small><strong>{{ customer_count }} Customers</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Units billed bar chart ============ -->
+  <div class="col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="card-title mb-0">Units Billed <small class="text-secondary fw-normal">kWh</small></h5>
+            <span class="updated">Updated just now</span>
+          </div>
+          <span class="pill">Monthly</span>
+        </div>
+        <div class="chart-box mt-3"><canvas id="unitsChart"></canvas></div>
+        <small class="text-secondary d-block mt-2">Total units billed: {{ total_units|floatformat:"0g" }} kWh</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Sparkline card ============ -->
+  <div class="col-md-5 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between">
+          <div class="icon-tile"><i class="bi bi-pie-chart-fill"></i></div>
+          <div class="info-ring" title="Units billed this month"><i class="bi bi-info"></i></div>
+        </div>
+        <div class="stat-val lg mt-3">{{ latest.units|floatformat:"0g" }} kWh</div>
+        <div class="d-flex align-items-end gap-2 mt-auto">
+          <div class="small">
+            <div class="fw-semibold">Consumption</div>
+            <div class="text-secondary">{{ latest.label }}</div>
+            <div class="fw-semibold">Collected {{ collection_rate }}%</div>
+          </div>
+          <div class="chart-box sm flex-fill"><canvas id="sparkChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Summary card ============ -->
+  <div class="col-md-7 col-xl-9">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="row g-3 align-items-center">
+          <div class="col-lg-4">
+            <small class="fw-semibold d-block">Total billed</small>
+            <div class="fw-semibold">KES {{ total_billed|floatformat:"0g" }}</div>
+            <div class="d-flex align-items-center gap-3 mt-2">
+              <img src="{% static 'images/panel-array.svg' %}" alt="" width="110">
+            </div>
+            <div class="stat-val lg mt-2">{{ period }}</div>
+          </div>
+          <div class="col-lg-8">
+            <div class="row g-3 mini-stat">
+              <div class="col-6 col-md-3"><div class="num">{{ customer_count }}</div><div class="lbl"><i class="bi bi-people-fill c-blue"></i>Customers</div></div>
+              <div class="col-6 col-md-3"><div class="num">{{ avg_tariff|floatformat:"1" }} <small>KES/kWh</small></div><div class="lbl"><i class="bi bi-tag-fill c-green"></i>Avg tariff</div></div>
+              <div class="col-6 col-md-3"><div class="num">{{ bill_count }} <small>bills</small></div><div class="lbl"><i class="bi bi-lightning-charge-fill c-accent"></i>Generated</div></div>
+              <div class="col-6 col-md-3"><div class="num">{{ co2_tonnes }} <small>t</small></div><div class="lbl"><i class="bi bi-cloud-check-fill c-blue"></i>CO&#8322; saved</div></div>
+            </div>
+            <hr class="divider my-3">
+            <div class="row g-3 metric">
+              <div class="col-sm-6">
+                <small>Billed</small>
+                <div class="row">
+                  <div class="col-6"><div class="big">KES {{ billed_today|floatformat:"0g" }}</div><small>Today <i class="bi bi-arrow-up-right up"></i></small></div>
+                  <div class="col-6"><div class="big">KES {{ billed_30|floatformat:"0g" }}</div><small>Last 30 days <i class="bi bi-arrow-up-right up"></i></small></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <small>Collected via M-Pesa</small>
+                <div class="row">
+                  <div class="col-6"><div class="big">KES {{ collected_today|floatformat:"0g" }}</div><small>Today <i class="bi bi-arrow-up-right up"></i></small></div>
+                  <div class="col-6"><div class="big">KES {{ collected_30|floatformat:"0g" }}</div><small>Last 30 days <i class="bi bi-arrow-up-right up"></i></small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Monthly usage tiles ============ -->
+  <div class="col-xl-5">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="card-title mb-0">Monthly Usage</h5>
+          <span class="small text-warning"><i class="bi bi-lightning-charge-fill"></i> {{ latest.units|floatformat:"0g" }}kWh</span>
+        </div>
+        <div class="row g-2">
+          {% for t in month_tiles %}
+          <div class="col-3">
+            <div class="month-tile">
+              <div class="m">{{ t.label }}</div>
+              <i class="bi {{ t.icon }}"></i>
+              <div class="u">{{ t.units|floatformat:"0g" }} kWh</div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12 text-secondary">No usage yet.</div>
+          {% endfor %}
+        </div>
+        {% if peak %}
+        <div class="maxbar d-flex justify-content-between mt-auto pt-4">
+          <span>Maximal used</span><span>{{ peak.label }} {{ peak.units|floatformat:"0g" }} kWh</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Performance area chart ============ -->
+  <div class="col-xl-7">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="card-title mb-0">Performance</h5>
+          <span class="pill">Monthly</span>
+        </div>
+        <div class="chart-box lg"><canvas id="perfChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Tables ============ -->
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="card-title mb-0">Recent bills</h5>
+          <a class="btn btn-sm btn-solar" href="{% url 'record_reading' %}">+ Record reading</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Customer</th><th>Period</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for b in recent_bills %}
+              <tr>
+                <td>{{ b.customer.name }}</td><td>{{ b.period }}</td><td>KES {{ b.amount|floatformat:"0g" }}</td>
+                <td><span class="badge rounded-pill status status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+              </tr>
+              {% empty %}<tr><td colspan="4" class="text-secondary">No bills yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="card-title mb-0">Recent payments</h5>
+          <a class="btn btn-sm btn-outline-soft" href="{% url 'payments' %}">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for p in recent_payments %}
+              <tr>
+                <td>{{ p.customer.name|default:"-" }}</td><td>KES {{ p.amount|floatformat:"0g" }}</td>
+                <td><span class="badge rounded-pill status status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+              </tr>
+              {% empty %}<tr><td colspan="3" class="text-secondary">No payments yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js"></script>
+<script>
+  const d = JSON.parse(document.getElementById("chart-data").textContent);
+  Chart.defaults.color = "#8b8bb0";
+  Chart.defaults.font.family = "Poppins, sans-serif";
+  const dashed = { color: "rgba(255,255,255,.08)", borderDash: [5, 5], drawTicks: false };
+
+  /* gradient bars: amber at the top, green at the bottom (like the reference) */
+  function barGradient(context) {
+    const { chart } = context, area = chart.chartArea;
+    if (!area) return "#d9922b";
+    const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+    g.addColorStop(0, "#d9922b"); g.addColorStop(1, "#17b890");
+    return g;
+  }
+  new Chart(document.getElementById("unitsChart"), {
+    type: "bar",
+    data: { labels: d.labels, datasets: [{ data: d.units, backgroundColor: barGradient, borderRadius: 8, borderSkipped: false, barPercentage: .62 }] },
+    options: {
+      maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false }, border: { display: false } },
+                y: { grid: dashed, border: { display: false }, ticks: { display: false }, beginAtZero: true } },
+    },
+  });
+
+  /* sparkline */
+  const last = d.units.length - 1;
+  new Chart(document.getElementById("sparkChart"), {
+    type: "line",
+    data: { labels: d.labels, datasets: [{
+      data: d.units, borderColor: "#1fb58f", backgroundColor: "rgba(31,181,143,.12)", fill: true, tension: .35,
+      pointRadius: d.units.map((_, i) => (i === 0 || i === last ? 3.5 : 2.5)),
+      pointBackgroundColor: d.units.map((_, i) => (i === 0 ? "#ff5c7a" : i === last ? "#4d7cff" : "#5da0ff")),
+      borderWidth: 1.5 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: true } },
+               scales: { x: { display: false }, y: { display: false } } },
+  });
+
+  /* performance: billed vs collected */
+  const pctx = document.getElementById("perfChart").getContext("2d");
+  const fillRed = pctx.createLinearGradient(0, 0, 0, 300);
+  fillRed.addColorStop(0, "rgba(255,92,74,.45)"); fillRed.addColorStop(1, "rgba(255,92,74,0)");
+  const fillAmber = pctx.createLinearGradient(0, 0, 0, 300);
+  fillAmber.addColorStop(0, "rgba(245,165,36,.35)"); fillAmber.addColorStop(1, "rgba(245,165,36,0)");
+  new Chart(pctx, {
+    type: "line",
+    data: { labels: d.labels, datasets: [
+      { label: "Billed", data: d.billed, borderColor: "#ff6b4a", backgroundColor: fillRed, fill: true, tension: .45, pointRadius: 0, borderWidth: 2 },
+      { label: "Collected", data: d.collected, borderColor: "#f5a524", backgroundColor: fillAmber, fill: true, tension: .45, pointRadius: 0, borderWidth: 2 } ] },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { align: 'end', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8 } } },
+      scales: { x: { grid: { display: false }, border: { display: false } },
+                y: { grid: { color: "rgba(255,255,255,.08)" }, border: { display: false }, beginAtZero: true } } },
+  });
+</script>
+{% endblock %}

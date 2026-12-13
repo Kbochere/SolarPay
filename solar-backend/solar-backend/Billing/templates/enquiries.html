@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Messages - SolarPay{% endblock %}
+{% block heading %}Messages from the contact form{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 flex-wrap mb-3">
+  <a class="btn btn-outline-soft {% if not status %}active{% endif %}" href="{% url 'enquiries' %}">All</a>
+  <a class="btn btn-outline-soft {% if status == 'new' %}active{% endif %}" href="{% url 'enquiries' %}?status=new">New ({{ counts.new }})</a>
+  <a class="btn btn-outline-soft {% if status == 'in_progress' %}active{% endif %}" href="{% url 'enquiries' %}?status=in_progress">In progress ({{ counts.in_progress }})</a>
+  <a class="btn btn-outline-soft {% if status == 'resolved' %}active{% endif %}" href="{% url 'enquiries' %}?status=resolved">Resolved ({{ counts.resolved }})</a>
+</div>
+
+{% for m in items %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+    <div>
+      <h6 class="mb-0">{{ m.subject }}</h6>
+      <small class="text-secondary">{{ m.full_name }} &middot; <a href="mailto:{{ m.email }}">{{ m.email }}</a>{% if m.phone_number %} &middot; {{ m.phone_number }}{% endif %}{% if m.company %} &middot; {{ m.company }}{% endif %}</small>
+    </div>
+    <div class="text-end">
+      <span class="badge rounded-pill status status-{% if m.status == 'resolved' %}paid{% elif m.status == 'in_progress' %}unpaid{% else %}overdue{% endif %}">{{ m.get_status_display }}</span>
+      <div class="small text-secondary mt-1">{{ m.created_at|date:"d M Y, H:i" }}</div>
+    </div>
+  </div>
+  <div class="mb-2">
+    <span class="pill">{{ m.get_reason_display }}</span>
+    <span class="pill">Urgency: {{ m.get_urgency_display }}</span>
+    <span class="pill">Reply by {{ m.get_preferred_contact_display|lower }}</span>
+    {% if m.reference %}<span class="pill">Ref: {{ m.reference }}</span>{% endif %}
+  </div>
+  <p class="mb-2" style="white-space:pre-line">{{ m.message }}</p>
+  {% if m.attachment %}<p class="mb-2"><i class="bi bi-paperclip"></i> <a href="{{ m.attachment.url }}" target="_blank">Attachment</a></p>{% endif %}
+  <form method="post" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <input type="hidden" name="id" value="{{ m.id }}">
+    <div class="col-md-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if m.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-7">
+      <label class="form-label">Your note (only admins see it)</label>
+      <input class="form-control" name="admin_note" value="{{ m.admin_note }}">
+    </div>
+    <div class="col-md-2"><button class="btn btn-solar w-100" type="submit">Save</button></div>
+  </form>
+</div></div>
+{% empty %}
+<div class="card"><div class="card-body text-secondary">No messages yet.</div></div>
+{% endfor %}
+{% endblock %}

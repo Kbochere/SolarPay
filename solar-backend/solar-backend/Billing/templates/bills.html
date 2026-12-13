@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Bills - SolarPay{% endblock %}
+{% block heading %}Bills{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h5 class="card-title mb-0">All bills</h5>
+      <a class="btn btn-solar btn-sm" href="{% url 'record_reading' %}"><i class="bi bi-plus-lg"></i> Record reading</a>
+    </div>
+    <div class="btn-group mb-3" role="group" aria-label="Filter by status">
+      <a class="btn btn-sm btn-outline-soft {% if not status %}active{% endif %}" href="{% url 'bills' %}">All</a>
+      <a class="btn btn-sm btn-outline-soft {% if status == 'unpaid' %}active{% endif %}" href="?status=unpaid">Unpaid</a>
+      <a class="btn btn-sm btn-outline-soft {% if status == 'overdue' %}active{% endif %}" href="?status=overdue">Overdue</a>
+      <a class="btn btn-sm btn-outline-soft {% if status == 'paid' %}active{% endif %}" href="?status=paid">Paid</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Customer</th><th>Meter</th><th>Period</th><th>kWh</th><th>Rate</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for b in bills %}
+          <tr>
+            <td>{{ b.customer.name }}</td><td>{{ b.customer.meter_number }}</td><td>{{ b.period }}</td>
+            <td>{{ b.units_kwh }}</td><td>{{ b.rate }}</td><td>KES {{ b.amount|floatformat:"0g" }}</td><td>{{ b.due_date }}</td>
+            <td><span class="badge rounded-pill status status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+          </tr>
+          {% empty %}<tr><td colspan="8" class="text-secondary">No bills.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+v

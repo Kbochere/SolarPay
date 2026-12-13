@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Record reading - SolarPay{% endblock %}
+{% block heading %}Record meter reading{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7 col-xl-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="card-title">Record a meter reading</h5>
+        <p class="text-secondary">
+          Units used = this reading minus the customer's previous reading.
+          Amount = units used &times; the customer's tariff per kWh.
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          {% include "_form.html" %}
+          <button class="btn btn-solar" type="submit">Save reading</button>
+          <a class="btn btn-outline-soft" href="{% url 'bills' %}">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Pay with M-Pesa - SolarPay{% endblock %}
+{% block heading %}Pay with M-Pesa{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7 col-xl-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="card-title"><i class="bi bi-phone-fill text-success"></i> Pay a bill with M-Pesa</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="bill">Bill</label>
+            <select class="form-select" id="bill" name="bill" required>
+              {% for b in bills %}
+              <option value="{{ b.pk }}" {% if selected == b.pk|stringformat:"s" %}selected{% endif %}>
+                {% if user.is_staff %}{{ b.customer.name }} - {% endif %}{{ b.period }} - KES {{ b.amount|floatformat:"0g" }}
+              </option>
+              {% empty %}
+              <option value="">No unpaid bills</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="phone_number">M-Pesa phone number</label>
+            <input class="form-control" type="tel" id="phone_number" name="phone_number" placeholder="07XXXXXXXX" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="amount">Amount (KES)</label>
+            <input class="form-control" type="number" id="amount" name="amount" min="1" step="1" required>
+          </div>
+          <button class="btn btn-solar" type="submit">Send payment prompt</button>
+          <a class="btn btn-outline-soft" href="{% url 'dashboard' %}">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

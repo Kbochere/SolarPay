@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Payments - SolarPay{% endblock %}
+{% block heading %}Payments{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h5 class="card-title mb-0">M-Pesa payments</h5>
+      <span class="badge rounded-pill status status-success fs-6">Received: KES {{ total|floatformat:"0g" }}</span>
+    </div>
+    <div class="btn-group mb-3" role="group" aria-label="Filter by status">
+      <a class="btn btn-sm btn-outline-soft {% if not status %}active{% endif %}" href="{% url 'payments' %}">All</a>
+      <a class="btn btn-sm btn-outline-soft {% if status == 'success' %}active{% endif %}" href="?status=success">Success</a>
+      <a class="btn btn-sm btn-outline-soft {% if status == 'pending' %}active{% endif %}" href="?status=pending">Pending</a>
+      <a class="btn btn-sm btn-outline-soft {% if status == 'failed' %}active{% endif %}" href="?status=failed">Failed</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Date</th><th>Customer</th><th>Bill</th><th>Phone</th><th>Amount</th><th>M-Pesa ref</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td>{{ p.created_at|date:"d M Y H:i" }}</td><td>{{ p.customer.name|default:"-" }}</td>
+            <td>{{ p.bill.period|default:"-" }}</td><td>{{ p.phone_number }}</td><td>KES {{ p.amount|floatformat:"0g" }}</td>
+            <td>{{ p.transaction_id|default:"-" }}</td>
+            <td><span class="badge rounded-pill status status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+          </tr>
+          {% empty %}<tr><td colspan="7" class="text-secondary">No payments.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

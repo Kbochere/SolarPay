@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Profile - SolarPay{% endblock %}
+{% block heading %}My profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7 col-xl-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="avatar fs-4" style="width:56px;height:56px">{{ user.username|slice:":1"|upper }}</div>
+          <div>
+            <h5 class="mb-0">{{ user.get_full_name|default:user.username }}</h5>
+            <span class="text-secondary">{% if user.is_staff %}Administrator{% else %}Customer{% endif %}</span>
+          </div>
+        </div>
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-secondary fw-normal">Username</dt><dd class="col-sm-8">{{ user.username }}</dd>
+          <dt class="col-sm-4 text-secondary fw-normal">Email</dt><dd class="col-sm-8">{{ user.email|default:"Not set" }}</dd>
+          {% if customer %}
+          <dt class="col-sm-4 text-secondary fw-normal">Phone</dt><dd class="col-sm-8">{{ customer.phone_number }}</dd>
+          <dt class="col-sm-4 text-secondary fw-normal">Address</dt><dd class="col-sm-8">{{ customer.address }}</dd>
+          <dt class="col-sm-4 text-secondary fw-normal">Meter number</dt><dd class="col-sm-8">{{ customer.meter_number }}</dd>
+          <dt class="col-sm-4 text-secondary fw-normal">Plan</dt><dd class="col-sm-8">{{ customer.get_plan_display }}</dd>
+          <dt class="col-sm-4 text-secondary fw-normal">Tariff</dt><dd class="col-sm-8">KES {{ customer.tariff_per_kwh }} per kWh</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Reports - SolarPay{% endblock %}
+{% block heading %}Reports{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h5 class="card-title mb-0">Monthly billing summary</h5>
+          <a class="btn btn-sm btn-outline-soft" href="{% url 'export_bills' %}"><i class="bi bi-download"></i> Download CSV</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Period</th><th>Bills</th><th>Units (kWh)</th><th>Billed</th><th>Collected</th><th>Outstanding</th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+              <tr>
+                <td>{{ r.period }}</td><td>{{ r.bills }}</td><td>{{ r.units|floatformat:"0g" }}</td>
+                <td>KES {{ r.billed|floatformat:"0g" }}</td>
+                <td class="text-success">KES {{ r.collected|floatformat:"0g" }}</td>
+                <td class="text-danger">KES {{ r.outstanding|floatformat:"0g" }}</td>
+              </tr>
+              {% empty %}<tr><td colspan="6" class="text-secondary">No bills yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">Customers who owe the most</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Customer</th><th>Meter</th><th>Owed</th></tr></thead>
+            <tbody>
+              {% for c in debtors %}
+              <tr><td>{{ c.name }}</td><td>{{ c.meter_number }}</td><td class="text-danger">KES {{ c.owed|floatformat:"0g" }}</td></tr>
+              {% empty %}<tr><td colspan="3" class="text-secondary">Nobody owes anything.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">Highest consumers (kWh billed)</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Customer</th><th>Meter</th><th>kWh</th></tr></thead>
+            <tbody>
+              {% for c in top_users %}
+              <tr><td>{{ c.name }}</td><td>{{ c.meter_number }}</td><td>{{ c.total_units|floatformat:"0g" }}</td></tr>
+              {% empty %}<tr><td colspan="3" class="text-secondary">No usage recorded.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My bills - SolarPay{% endblock %}
+{% block heading %}My bills{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title">My bills</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Period</th><th>Units (kWh)</th><th>Rate</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for b in bills %}
+          <tr>
+            <td>{{ b.period }}</td><td>{{ b.units_kwh }}</td><td>{{ b.rate }}</td><td>KES {{ b.amount|floatformat:"0g" }}</td><td>{{ b.due_date }}</td>
+            <td><span class="badge rounded-pill status status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+            <td class="text-end">{% if b.status != "paid" %}<a class="btn btn-sm btn-solar" href="{% url 'make_payment' %}?bill={{ b.pk }}">Pay</a>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="7" class="text-secondary">You have no bills yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

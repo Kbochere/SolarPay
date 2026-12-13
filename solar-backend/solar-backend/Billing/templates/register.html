@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account - SolarPay{% endblock %}
+
+{% block body %}
+<section class="hero">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-sm-11 col-md-9 col-lg-7 col-xl-6">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-2 mb-4">
+              <img src="{% static 'images/logo.svg' %}" alt="" width="38" height="38" class="rounded-3">
+              <span class="fw-bold fs-5">SolarPay</span>
+            </div>
+            <h5 class="card-title">Create your account</h5>
+            <p class="text-secondary small">Register to see your usage, check your bills and pay with M-Pesa.</p>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              {% include "_form.html" %}
+              <button class="btn btn-solar w-100" type="submit">Create account</button>
+            </form>
+            <p class="text-secondary small mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

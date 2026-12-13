@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My usage - SolarPay{% endblock %}
+{% block heading %}My electricity usage{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title">Meter readings {% if customer %}<small class="text-secondary fw-normal">&mdash; meter {{ customer.meter_number }}</small>{% endif %}</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Date</th><th>Previous reading</th><th>Current reading</th><th>Units used (kWh)</th></tr></thead>
+        <tbody>
+          {% for r in readings %}
+          <tr>
+            <td>{{ r.reading_date }}</td><td>{{ r.previous_reading }}</td><td>{{ r.current_reading }}</td><td><strong>{{ r.units_used }}</strong></td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="text-secondary">No readings recorded yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
