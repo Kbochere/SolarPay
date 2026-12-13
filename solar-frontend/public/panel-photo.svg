@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Solar panels on a stand">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fbbe2"/><stop offset="1" stop-color="#d7e3f3"/>
+    </linearGradient>
+    <linearGradient id="cell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a58c9"/><stop offset="1" stop-color="#1c2f8a"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0V24M0 24H24" stroke="#9db4f0" stroke-width="1.4" opacity=".75"/>
+    </pattern>
+    <g id="panel">
+      <rect width="170" height="150" fill="url(#cell)" stroke="#f1f5ff" stroke-width="7"/>
+      <rect width="170" height="150" fill="url(#grid)"/>
+    </g>
+  </defs>
+  <rect width="520" height="440" fill="url(#sky)"/>
+  <!-- panels in one row, tilted away from the viewer -->
+  <g transform="translate(10 120) skewY(-10)">
+    <use href="#panel" x="0"   y="0"/>
+    <use href="#panel" x="180" y="0"/>
+    <use href="#panel" x="360" y="0"/>
+  </g>
+  <!-- rail and pole -->
+  <path d="M0 292 L520 238" stroke="#e9eef8" stroke-width="10"/>
+  <rect x="236" y="268" width="16" height="190" fill="#cfd6e4"/>
+  <rect x="229" y="258" width="30" height="15" rx="3" fill="#aab4c8"/>
+</svg>

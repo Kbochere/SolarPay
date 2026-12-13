@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Solar panel and sun">
+  <g stroke="#f5b82e" stroke-width="3" stroke-linecap="round">
+    <line x1="84" y1="10" x2="84" y2="17"/><line x1="64" y1="18" x2="69" y2="23"/>
+    <line x1="104" y1="18" x2="99" y2="23"/><line x1="58" y1="38" x2="65" y2="38"/>
+    <line x1="110" y1="38" x2="103" y2="38"/>
+  </g>
+  <circle cx="84" cy="38" r="12" fill="#ffd24a" stroke="#f5b82e" stroke-width="2"/>
+  <g transform="translate(14 40)">
+    <path d="M10 6 H70 L78 54 H2 Z" fill="#3d63e8" stroke="#2c4cc4" stroke-width="2"/>
+    <g stroke="#a9bdfa" stroke-width="1.5" fill="none">
+      <path d="M25 6 L22 54 M40 6 V54 M55 6 L58 54"/>
+      <path d="M6 22 H74 M4 38 H76"/>
+    </g>
+    <rect x="36" y="54" width="8" height="16" fill="#2c4cc4"/>
+    <rect x="24" y="68" width="32" height="6" rx="2" fill="#2c4cc4"/>
+  </g>
+</svg>
